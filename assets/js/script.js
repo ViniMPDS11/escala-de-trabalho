@@ -913,10 +913,15 @@ function getStatus(data) {
   if (!inicioEscala || data < inicioEscala) return "NONE";
 
   const diff = Math.floor((inicioDoDia(data) - inicioDoDia(inicioEscala)) / 86400000);
-  const tipoEscala = configAtual.tipoEscala === "5x2_6x1" ? "5x2_6x1" : "6x2";
+  const tipoEscala = ["5x2_6x1", "6x2", "4x2x3x1"].includes(configAtual.tipoEscala) ? configAtual.tipoEscala : "6x2";
 
   if (tipoEscala === "6x2") {
     return diff % 8 < 6 ? "WORK" : "OFF";
+  }
+
+  if (tipoEscala === "4x2x3x1") {
+    const diaDoCiclo = diff % 10;
+    return diaDoCiclo < 4 || (diaDoCiclo >= 6 && diaDoCiclo < 9) ? "WORK" : "OFF";
   }
 
   const faseInicial = configAtual.faseEscala === "6x1" ? "6x1" : "5x2";
@@ -1804,7 +1809,7 @@ function carregarConfigLocal() {
 
     return {
       nomeUsuario: typeof parsed.nomeUsuario === "string" ? parsed.nomeUsuario.trim().toUpperCase() : defaultConfig.nomeUsuario,
-      tipoEscala: parsed.tipoEscala === "5x2_6x1" ? "5x2_6x1" : defaultConfig.tipoEscala,
+      tipoEscala: ["5x2_6x1", "6x2", "4x2x3x1"].includes(parsed.tipoEscala) ? parsed.tipoEscala : defaultConfig.tipoEscala,
       inicioEscala: obterPartesData(parsed.inicioEscala) ? parsed.inicioEscala : defaultConfig.inicioEscala,
       faseEscala: parsed.faseEscala === "6x1" ? "6x1" : defaultConfig.faseEscala,
       egoOffsetMin: Number.isFinite(parsed.egoOffsetMin) ? parsed.egoOffsetMin : defaultConfig.egoOffsetMin,
@@ -1833,7 +1838,7 @@ async function carregarConfigUsuario() {
     const dados = doc.data() || {};
     const configNormalizada = {
       nomeUsuario: typeof dados.nome === "string" ? dados.nome.trim().toUpperCase() : defaultConfig.nomeUsuario,
-      tipoEscala: dados.tipoEscala === "5x2_6x1" ? "5x2_6x1" : defaultConfig.tipoEscala,
+      tipoEscala: ["5x2_6x1", "6x2", "4x2x3x1"].includes(dados.tipoEscala) ? dados.tipoEscala : defaultConfig.tipoEscala,
       inicioEscala: obterPartesData(dados.inicioEscala) ? dados.inicioEscala : defaultConfig.inicioEscala,
       faseEscala: dados.faseEscala === "6x1" ? "6x1" : defaultConfig.faseEscala,
       egoOffsetMin: Number.isFinite(dados.egoOffsetMin) ? dados.egoOffsetMin : defaultConfig.egoOffsetMin,
@@ -1852,7 +1857,7 @@ async function carregarConfigUsuario() {
 async function salvarConfigUsuario(config) {
   const configNormalizada = {
     nomeUsuario: (config.nomeUsuario || "").trim().toUpperCase(),
-    tipoEscala: config.tipoEscala === "5x2_6x1" ? "5x2_6x1" : "6x2",
+    tipoEscala: ["5x2_6x1", "6x2", "4x2x3x1"].includes(config.tipoEscala) ? config.tipoEscala : "6x2",
     inicioEscala: config.inicioEscala,
     faseEscala: config.faseEscala === "6x1" ? "6x1" : "5x2",
     egoOffsetMin: config.egoOffsetMin,
@@ -1907,7 +1912,7 @@ function preencherFormularioConfiguracao() {
 
 function lerConfigDoFormulario() {
   const nomeUsuario = (nomeUsuarioInput.value || "").trim().toUpperCase();
-  const tipoEscala = tipoEscalaInput?.value === "5x2_6x1" ? "5x2_6x1" : "6x2";
+  const tipoEscala = ["5x2_6x1", "6x2", "4x2x3x1"].includes(tipoEscalaInput?.value) ? tipoEscalaInput.value : "6x2";
   const inicioEscala = (inicioEscalaInput?.value || "").trim();
   const faseEscala = faseEscalaInput?.value === "6x1" ? "6x1" : "5x2";
   const egoOffsetMin = paraMinutosTotais(egoHoursInput.value, egoMinutesInput.value);
