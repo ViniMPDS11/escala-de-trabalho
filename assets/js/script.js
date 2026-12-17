@@ -355,8 +355,7 @@ function chaveUsuarioLocal(nome) {
 }
 
 function limparDadosEscalaLocal() {
-  localStorage.setItem(chaveUsuarioLocal("escala"), "[]");
-  localStorage.setItem(chaveUsuarioLocal("viagensRegistros"), "[]");
+  // O logout encerra a sessão, mas não deve apagar o cache persistido do usuário.
   viagensRegistros = [];
 }
 
