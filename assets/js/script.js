@@ -391,6 +391,35 @@ function salvarPendenciasEscala(pendencias) {
   localStorage.setItem(chaveUsuarioLocal("escalaPendenciasSync"), JSON.stringify(pendencias));
 }
 
+function lerExclusoesEscalaPendentes() {
+  try {
+    const exclusoes = JSON.parse(localStorage.getItem(chaveUsuarioLocal("escalaExclusoesPendentes")) || "[]");
+    return Array.isArray(exclusoes) ? exclusoes : [];
+  } catch {
+    return [];
+  }
+}
+
+function salvarExclusoesEscalaPendentes(exclusoes) {
+  localStorage.setItem(chaveUsuarioLocal("escalaExclusoesPendentes"), JSON.stringify([...new Set(exclusoes)]));
+}
+
+async function sincronizarExclusoesEscala(escalaRef) {
+  const pendentes = lerExclusoesEscalaPendentes();
+  const restantes = [];
+
+  for (const data of pendentes) {
+    try {
+      await escalaRef.doc(data).delete();
+    } catch (erro) {
+      console.warn("Exclusão mantida na fila para sincronização posterior:", data, erro);
+      restantes.push(data);
+    }
+  }
+
+  salvarExclusoesEscalaPendentes(restantes);
+}
+
 async function sincronizarPendenciasEscala(escalaRef) {
   const pendencias = lerPendenciasEscala();
   const restantes = [];
@@ -418,15 +447,18 @@ async function carregarDados() {
       data: doc.data().data || doc.id
     }));
     const pendencias = lerPendenciasEscala();
+    const exclusoesPendentes = lerExclusoesEscalaPendentes();
     const registrosPorData = new Map(registrosRemotos.map((registro) => [registro.data, registro]));
 
     // Alterações locais ainda não confirmadas na nuvem prevalecem sobre a cópia remota.
     pendencias.forEach((registro) => registrosPorData.set(registro.data, registro));
+    exclusoesPendentes.forEach((data) => registrosPorData.delete(data));
 
     const dados = [...registrosPorData.values()]
       .sort((a, b) => (partesParaNumero(a.data) || 0) - (partesParaNumero(b.data) || 0));
 
     salvarEscalaLocal(dados);
+    await sincronizarExclusoesEscala(escalaRef);
     await sincronizarPendenciasEscala(escalaRef);
     return dados;
   } catch (erro) {
@@ -959,9 +991,33 @@ async function recalcularRegistrosAntigos() {
   await Promise.all(atualizacoes);
 }
 
+async function excluirRegistroEscala(data) {
+  if (!data) return false;
+
+  salvarEscalaLocal(lerEscalaLocal().filter((registro) => registro.data !== data));
+  salvarPendenciasEscala(lerPendenciasEscala().filter((registro) => registro.data !== data));
+
+  const exclusoes = lerExclusoesEscalaPendentes();
+  salvarExclusoesEscalaPendentes([...exclusoes, data]);
+
+  const escalaRef = colecaoUsuario("escala");
+  if (!escalaRef) return true;
+
+  try {
+    await escalaRef.doc(data).delete();
+    salvarExclusoesEscalaPendentes(lerExclusoesEscalaPendentes().filter((item) => item !== data));
+    return true;
+  } catch (erro) {
+    console.warn("Exclusão salva localmente e aguardando sincronização:", data, erro);
+    return false;
+  }
+}
+
 async function salvar(dado) {
   if (!dado?.data) return false;
 
+  salvarExclusoesEscalaPendentes(lerExclusoesEscalaPendentes()
+    .filter((data) => data !== dado.data));
   const dados = lerEscalaLocal();
   const registrosPorData = new Map(dados.map((registro) => [registro.data, registro]));
   registrosPorData.set(dado.data, dado);
@@ -2138,7 +2194,7 @@ async function salvarEdicaoRegistro() {
 
     if (usuarioAtual) {
       if (!criandoNovoRegistro && dataOriginal !== novaData) {
-        await colecaoUsuario("escala")?.doc(dataOriginal).delete();
+        await excluirRegistroEscala(dataOriginal);
       }
       await salvar(registroAtualizado);
     }
