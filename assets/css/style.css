@@ -2443,3 +2443,20 @@ body:not(.light-mode) .viagens-table td { color: #e2e8f0; }
   .export-shell { padding: 15px; }
   .viagens-shell { padding: 16px 12px; }
 }
+
+/* O logotipo fornecido é branco; manter contraste consistente no cabeçalho. */
+.header-inner {
+  background: #14243a;
+  border-color: #263a55;
+}
+.header-inner .route-menu-toggle {
+  background: rgba(255,255,255,.08);
+  color: #f8fafc;
+  border-color: rgba(255,255,255,.18);
+}
+.header-inner .btn-config {
+  background: rgba(255,255,255,.08);
+  color: #f8fafc;
+  border-color: rgba(255,255,255,.18);
+}
+.header-inner .brand-fallback { color: #f8fafc; }
