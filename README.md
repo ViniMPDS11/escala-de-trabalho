@@ -31,7 +31,7 @@ Campos usados: `id`, `data`, `prefixo`, `tremId`, `estacaoInicial`, `horaInicio`
 
 - O cache local é separado por UID quando há sessão autenticada.
 - A escala é gravada primeiro no cache local para evitar perda imediata em conexões instáveis.
-- Escritas remotas pendentes ficam em `escalaPendenciasSync` no armazenamento local e são reenviadas quando a escala é carregada novamente.
+- Escritas remotas pendentes ficam em `escalaPendenciasSync` e exclusões pendentes em `escalaExclusoesPendentes`; ambas são reenviadas quando a escala é carregada novamente.
 - A leitura remota é mesclada com pendências locais por data; uma pendência local não confirmada não é descartada por uma leitura remota.
 - Falhas de rede mantêm o último cache disponível.
 - Encerrar a sessão não apaga os caches persistidos. Os dados de outro UID não são carregados na sessão atual.
