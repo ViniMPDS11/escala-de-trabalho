@@ -2163,3 +2163,300 @@ body.light-mode .data-fallback-table input[type="date"] {
   color: #0f172a;
   border-color: rgba(148, 163, 184, 0.45);
 }
+
+
+/* ── Interface clean: camada visual progressiva, sem alterar componentes ou IDs ── */
+:root {
+  color-scheme: light;
+  --bg: #f4f7fb;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #172033;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --green: #16a34a;
+  --shadow: 0 12px 34px rgba(15, 23, 42, .07);
+}
+
+body {
+  padding: 18px;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f4f7fb;
+  color: var(--text);
+}
+
+.app-header {
+  max-width: 1120px;
+  top: 10px;
+  margin-bottom: 14px;
+}
+
+.header-inner {
+  min-height: 66px;
+  padding: 12px 18px;
+  border: 1px solid #e5eaf1;
+  border-radius: 18px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 8px 24px rgba(15,23,42,.05);
+  backdrop-filter: blur(14px);
+}
+
+.brand-logo { height: 34px; }
+.route-menu-toggle {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: #e2e8f0;
+}
+.route-menu-list {
+  background: #fff;
+  border-color: #e2e8f0;
+  box-shadow: 0 16px 36px rgba(15,23,42,.12);
+}
+.route-option { color: #334155; }
+.route-option.ativo {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+.btn-config {
+  background: #f8fafc;
+  color: #334155;
+  border-color: #e2e8f0;
+  box-shadow: none;
+}
+
+.app {
+  max-width: 1120px;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 24px;
+  border: 1px solid #e7edf4;
+  background: #fff;
+  box-shadow: 0 18px 48px rgba(15,23,42,.06);
+}
+.hero {
+  text-align: left;
+  margin-bottom: 26px;
+}
+.hero-header { justify-content: flex-start; }
+.hero h1 {
+  color: #172033;
+  font-size: clamp(1.65rem, 3vw, 2.1rem);
+  letter-spacing: -.04em;
+}
+.hero-subtitle { color: #64748b; font-size: 14px; }
+
+.quick-actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.btn-google, .upload, .btn-add-day {
+  min-height: 66px;
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 13px 16px;
+}
+.btn-google {
+  justify-content: flex-start;
+  background: #fff;
+  color: #172033;
+  border: 1px solid #e2e8f0;
+}
+.btn-google small { color: #64748b; }
+.upload {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+.upload small { color: #475569; }
+.upload::after {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.btn-add-day {
+  background: #2563eb;
+  border: 1px solid #2563eb;
+}
+
+.calendar-shell, .export-shell, .viagens-shell {
+  border: 1px solid #e5eaf1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(15,23,42,.035);
+}
+.calendar-shell { padding: 18px; }
+.mes-controle { margin-bottom: 16px; }
+.mes-controle button {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #f1f5f9;
+  color: #334155;
+}
+.week-header div {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+.export-shell { padding: 20px; }
+.export-topo h3 { color: #172033; font-size: 16px; }
+.export-topo p { color: #64748b; font-size: 13px; }
+.export-grid input,
+.viagem-grid input,
+.viagem-grid textarea,
+.viagens-filtro input,
+.time-inputs input,
+.time-inputs select {
+  min-height: 42px;
+  border: 1px solid #dbe3ed;
+  border-radius: 10px;
+  background: #fff;
+  color: #172033;
+}
+.btn-export-pdf, .btn-export-image, .btn-salvar-config, .btn-hoje {
+  border-radius: 11px;
+  box-shadow: none;
+}
+.viagens-shell { padding: clamp(18px, 3vw, 28px); }
+.viagens-topo h2 { color: #172033; }
+.viagens-topo p { color: #64748b; }
+.viagem-form, .viagens-filtro { border-color: #e5eaf1; }
+.viagem-grid label, .viagens-filtro label, .time-inputs label {
+  color: #475569;
+  font-weight: 600;
+}
+.viagens-table-wrap {
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+}
+.viagens-table th {
+  background: #f8fafc;
+  color: #475569;
+}
+.viagens-table td { color: #334155; }
+.settings-dialog {
+  border: 1px solid #e5eaf1;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(15,23,42,.18);
+}
+.settings-topo h2, .settings-row strong { color: #172033; }
+.settings-desc { color: #64748b; }
+
+body.light-mode {
+  background: #f4f7fb;
+  color: #172033;
+}
+body.light-mode .header-inner,
+body.light-mode .app,
+body.light-mode .viagens-shell,
+body.light-mode .settings-dialog,
+body.light-mode .calendar-shell,
+body.light-mode .export-shell {
+  background: #fff;
+  color: #172033;
+  border-color: #e5eaf1;
+}
+body.light-mode .route-menu-toggle,
+body.light-mode .btn-config { background: #f8fafc; color: #334155; }
+body.light-mode .route-menu-list { background: #fff; }
+body.light-mode .route-option { color: #334155; }
+body.light-mode .route-option.ativo { background: #eff6ff; color: #1d4ed8; }
+body.light-mode .btn-google { background: #fff; color: #172033; border-color: #e2e8f0; }
+body.light-mode .btn-google small { color: #64748b; }
+body.light-mode .upload { background: #eff6ff; color: #1d4ed8; }
+body.light-mode .upload small { color: #475569; }
+body.light-mode .viagem-grid input,
+body.light-mode .viagem-grid textarea,
+body.light-mode .viagens-filtro input,
+body.light-mode .time-inputs input,
+body.light-mode .time-inputs select,
+body.light-mode .export-grid input { background: #fff; color: #172033; border-color: #dbe3ed; }
+
+body:not(.light-mode) {
+  color-scheme: dark;
+  background: #0b1220;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+}
+body:not(.light-mode) .header-inner {
+  background: rgba(15,23,42,.94);
+  border-color: #263449;
+}
+body:not(.light-mode) .app {
+  background: #111c2e;
+  border-color: #263449;
+}
+body:not(.light-mode) .hero h1,
+body:not(.light-mode) .export-topo h3,
+body:not(.light-mode) .viagens-topo h2,
+body:not(.light-mode) .settings-topo h2,
+body:not(.light-mode) .settings-row strong { color: #f1f5f9; }
+body:not(.light-mode) .hero-subtitle,
+body:not(.light-mode) .export-topo p,
+body:not(.light-mode) .viagens-topo p,
+body:not(.light-mode) .settings-desc { color: #94a3b8; }
+body:not(.light-mode) .calendar-shell,
+body:not(.light-mode) .export-shell,
+body:not(.light-mode) .viagens-shell,
+body:not(.light-mode) .settings-dialog {
+  background: #152238;
+  border-color: #2b3b52;
+}
+body:not(.light-mode) .btn-google,
+body:not(.light-mode) .route-menu-toggle,
+body:not(.light-mode) .btn-config {
+  background: #1e2d43;
+  color: #e2e8f0;
+  border-color: #34465f;
+}
+body:not(.light-mode) .route-menu-list { background: #152238; border-color: #34465f; }
+body:not(.light-mode) .route-option { color: #cbd5e1; }
+body:not(.light-mode) .route-option.ativo { background: #1e3a5f; color: #bfdbfe; }
+body:not(.light-mode) .export-grid input,
+body:not(.light-mode) .viagem-grid input,
+body:not(.light-mode) .viagem-grid textarea,
+body:not(.light-mode) .viagens-filtro input,
+body:not(.light-mode) .time-inputs input,
+body:not(.light-mode) .time-inputs select {
+  background: #0f1a2b;
+  color: #e2e8f0;
+  border-color: #34465f;
+}
+body:not(.light-mode) .viagens-table th { background: #1e2d43; color: #cbd5e1; }
+body:not(.light-mode) .viagens-table td { color: #e2e8f0; }
+
+@media (max-width: 760px) {
+  body { padding: 8px; }
+  .app-header { top: 6px; }
+  .header-inner { padding: 10px 12px; }
+  .brand-logo { width: min(46vw, 180px); }
+  .app { padding: 18px 12px 24px; border-radius: 18px; }
+  .hero { margin-bottom: 18px; }
+  .quick-actions { grid-template-columns: 1fr; gap: 9px; }
+  .quick-actions > * { min-height: 58px; }
+  .calendar-shell { padding: 10px 7px; overflow-x: auto; }
+  .export-shell { padding: 15px; }
+  .viagens-shell { padding: 16px 12px; }
+}
+
+/* O logotipo fornecido é branco; manter contraste consistente no cabeçalho. */
+.header-inner {
+  background: #14243a;
+  border-color: #263a55;
+}
+.header-inner .route-menu-toggle {
+  background: rgba(255,255,255,.08);
+  color: #f8fafc;
+  border-color: rgba(255,255,255,.18);
+}
+.header-inner .btn-config {
+  background: rgba(255,255,255,.08);
+  color: #f8fafc;
+  border-color: rgba(255,255,255,.18);
+}
+.header-inner .brand-fallback { color: #f8fafc; }
