@@ -365,18 +365,75 @@ function colecaoUsuario(nome) {
   return db.collection("usuarios").doc(usuarioAtual.uid).collection(nome);
 }
 
+function lerEscalaLocal() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(chaveUsuarioLocal("escala")) || "[]");
+    return Array.isArray(dados) ? dados : [];
+  } catch (erro) {
+    console.warn("Cache local da escala inválido. Iniciando com uma lista vazia.", erro);
+    return [];
+  }
+}
+
+function salvarEscalaLocal(dados) {
+  localStorage.setItem(chaveUsuarioLocal("escala"), JSON.stringify(dados));
+}
+
+function lerPendenciasEscala() {
+  try {
+    const pendencias = JSON.parse(localStorage.getItem(chaveUsuarioLocal("escalaPendenciasSync")) || "[]");
+    return Array.isArray(pendencias) ? pendencias : [];
+  } catch {
+    return [];
+  }
+}
+
+function salvarPendenciasEscala(pendencias) {
+  localStorage.setItem(chaveUsuarioLocal("escalaPendenciasSync"), JSON.stringify(pendencias));
+}
+
+async function sincronizarPendenciasEscala(escalaRef) {
+  const pendencias = lerPendenciasEscala();
+  const restantes = [];
+
+  for (const registro of pendencias) {
+    try {
+      await escalaRef.doc(registro.data).set(registro);
+    } catch (erro) {
+      console.warn("Registro mantido na fila para sincronização posterior:", registro.data, erro);
+      restantes.push(registro);
+    }
+  }
+
+  salvarPendenciasEscala(restantes);
+}
+
 async function carregarDados() {
   const escalaRef = colecaoUsuario("escala");
-  if (!escalaRef) return;
-  const snapshot = await escalaRef.get();
+  if (!escalaRef) return lerEscalaLocal();
 
-  const dados = [];
+  try {
+    const snapshot = await escalaRef.get();
+    const registrosRemotos = snapshot.docs.map((doc) => ({
+      ...doc.data(),
+      data: doc.data().data || doc.id
+    }));
+    const pendencias = lerPendenciasEscala();
+    const registrosPorData = new Map(registrosRemotos.map((registro) => [registro.data, registro]));
 
-  snapshot.forEach(doc => {
-    dados.push(doc.data());
-  });
+    // Alterações locais ainda não confirmadas na nuvem prevalecem sobre a cópia remota.
+    pendencias.forEach((registro) => registrosPorData.set(registro.data, registro));
 
-  localStorage.setItem(chaveUsuarioLocal("escala"), JSON.stringify(dados));
+    const dados = [...registrosPorData.values()]
+      .sort((a, b) => (partesParaNumero(a.data) || 0) - (partesParaNumero(b.data) || 0));
+
+    salvarEscalaLocal(dados);
+    await sincronizarPendenciasEscala(escalaRef);
+    return dados;
+  } catch (erro) {
+    console.warn("Não foi possível carregar a escala da nuvem. Usando o cache local.", erro);
+    return lerEscalaLocal();
+  }
 }
 
 async function extrairTextoPDF(file) {
@@ -695,7 +752,7 @@ function partesParaNumero(data) {
   return partes.ano * 10000 + partes.mes * 100 + partes.dia;
 }
 
-function processarTexto(texto, opcoes = {}) {
+async function processarTexto(texto, opcoes = {}) {
   const data = obterDataEscalaDoTexto(texto, opcoes.dataForcada);
   if (!data) return false;
 
@@ -705,7 +762,7 @@ function processarTexto(texto, opcoes = {}) {
   const indexNome = textoNormalizado.indexOf(nomeUsuarioConfigurado);
 
   if (indexNome === -1) {
-    salvar({ data, status: "FOLGA" });
+    await salvar({ data, status: "FOLGA" });
     return true;
   }
 
@@ -723,7 +780,7 @@ function processarTexto(texto, opcoes = {}) {
   const sairCasa = calcularSaidaCasa(entrada, local);
   const arrumar = calcularArrumar(sairCasa);
 
-  salvar({
+  await salvar({
     data,
     entrada,
     saida,
@@ -904,8 +961,31 @@ async function recalcularRegistrosAntigos() {
 }
 
 async function salvar(dado) {
-  if (!usuarioAtual) return;
-  await colecaoUsuario("escala")?.doc(dado.data).set(dado);
+  if (!dado?.data) return false;
+
+  const dados = lerEscalaLocal();
+  const registrosPorData = new Map(dados.map((registro) => [registro.data, registro]));
+  registrosPorData.set(dado.data, dado);
+  salvarEscalaLocal([...registrosPorData.values()]
+    .sort((a, b) => (partesParaNumero(a.data) || 0) - (partesParaNumero(b.data) || 0)));
+
+  const escalaRef = colecaoUsuario("escala");
+  if (!escalaRef) return true;
+
+  const pendencias = lerPendenciasEscala()
+    .filter((registro) => registro.data !== dado.data);
+  pendencias.push(dado);
+  salvarPendenciasEscala(pendencias);
+
+  try {
+    await escalaRef.doc(dado.data).set(dado);
+    salvarPendenciasEscala(lerPendenciasEscala()
+      .filter((registro) => registro.data !== dado.data));
+    return true;
+  } catch (erro) {
+    console.warn("Registro salvo localmente e aguardando sincronização:", dado.data, erro);
+    return false;
+  }
 }
 
 function getStatus(data) {
@@ -1783,7 +1863,9 @@ function fecharConfiguracoes() {
 }
 
 function carregarTemaLocal() {
-  return localStorage.getItem(temaClaroKey) === "1";
+  const temaSalvo = localStorage.getItem(temaClaroKey);
+  // Primeira visita começa no tema claro; preferências já salvas são respeitadas.
+  return temaSalvo === null ? true : temaSalvo === "1";
 }
 
 function salvarTemaLocal(ativo) {
